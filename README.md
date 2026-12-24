@@ -24,8 +24,6 @@ open build/FollowBack.app
 
 Tout est dans `~/Library/Application Support/FollowBack/state.json`. Supprime ce fichier pour repartir de zéro.
 
-## Tests
+## Développement
 
-```bash
-swift test
-```
+Installation sur un nouveau Mac, organisation du code et reste à faire : [DEVELOPMENT.md](DEVELOPMENT.md).
