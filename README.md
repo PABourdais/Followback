@@ -26,14 +26,24 @@ open build/FollowBack.app
 2. Dépose le ZIP reçu dans l'app.
 3. Pour chaque compte : « Ouvrir le profil », unfollow sur Instagram, puis « Fait ». Ou « Garder » pour l'écarter de la liste.
 
+## Suivre les changements
+
+Importe un nouvel export de temps en temps : l'onglet **Historique** le compare au précédent.
+
+- **Followers perdus**, nouveaux followers et pseudos changés.
+- **« Fait » vérifiés** : un compte marqué « Fait » mais encore suivi dans un export plus récent revient dans « À traiter ».
+- **Export douteux** : l'app demande confirmation au premier import, puis si des followers manquent en masse ou si l'export est plus ancien que le précédent.
+
 ## Limites
+
+- Un follower perdu a pu t'unfollow, te bloquer ou désactiver son compte : l'export ne fait pas la différence.
 
 - La liste date du jour de l'export. Pour la rafraîchir, importe un nouvel export (les marques sont conservées).
 - Une période plus courte que « Depuis le début » donne une liste fausse.
 
 ## Données
 
-Tout est dans `~/Library/Application Support/FollowBack/state.json`. Supprime ce fichier pour repartir de zéro.
+Tout est dans `~/Library/Application Support/FollowBack/state.json`. Avant chaque import, l'app en garde une copie dans `state.backup.json`. Supprime les deux fichiers pour repartir de zéro.
 
 ## Développement
 

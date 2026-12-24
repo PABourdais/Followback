@@ -95,7 +95,23 @@ public enum ExportParser {
         if foundHTML && (followers.isEmpty || following.isEmpty) { throw ImportError.htmlExport }
         guard !following.isEmpty else { throw ImportError.missingFollowing }
         guard !followers.isEmpty else { throw ImportError.missingFollowers }
-        return Snapshot(followers: try merge(followers), following: try merge(following))
+        let snapshot = Snapshot(followers: try merge(followers), following: try merge(following))
+        return Snapshot(
+            followers: snapshot.followers, following: snapshot.following,
+            importedAt: snapshot.importedAt,
+            exportedAt: exportDate(of: followers + following, newestFollow: snapshot.newestFollow))
+    }
+
+    /// The files' modification date, unless it contradicts their content or is a placeholder.
+    private static func exportDate(of files: [URL], newestFollow: Date?) -> Date? {
+        let dates = files.compactMap {
+            try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        }
+        let day: TimeInterval = 86_400
+        guard let date = dates.max(), date < Date.now + day,
+              date > (newestFollow ?? Date(timeIntervalSince1970: 1_300_000_000)) - day
+        else { return nil }
+        return date
     }
 
     private static func merge(_ files: [URL]) throws -> [Account] {

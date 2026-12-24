@@ -41,7 +41,10 @@ struct ContentView: View {
     var body: some View {
         Group {
             if let snapshot = model.state.snapshot {
-                results(snapshot)
+                switch model.page {
+                case .accounts: results(snapshot)
+                case .history: HistoryView(model: model)
+                }
             } else {
                 WelcomeView { showImporter = true }
             }
@@ -55,16 +58,32 @@ struct ContentView: View {
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.zip, .folder]) { result in
             switch result {
             case .success(let url): model.importExport(url)
-            case .failure(let error): model.errorMessage = error.localizedDescription
+            case .failure(let error): model.message = Message(title: "Import impossible", text: error.localizedDescription)
             }
         }
-        .alert("Erreur", isPresented: Binding(
-            get: { model.errorMessage != nil },
-            set: { if !$0 { model.errorMessage = nil } }
-        )) {} message: { Text(model.errorMessage ?? "") }
+        .alert(model.message?.title ?? "", isPresented: Binding(
+            get: { model.message != nil },
+            set: { if !$0 { model.message = nil } }
+        )) {} message: { Text(model.message?.text ?? "") }
+        .sheet(item: $model.pending) { pending in
+            ImportConfirmationView(
+                pending: pending,
+                onCancel: { model.pending = nil },
+                onConfirm: { model.confirm(pending) })
+        }
         .toolbar {
-            Button("Importer un export", systemImage: "square.and.arrow.down") { showImporter = true }
-                .disabled(model.isImporting)
+            if model.state.snapshot != nil {
+                ToolbarItem(placement: .principal) {
+                    Picker("Page", selection: $model.page) {
+                        ForEach(Page.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Importer un export", systemImage: "square.and.arrow.down") { showImporter = true }
+                    .disabled(model.isImporting)
+            }
         }
     }
 
@@ -124,7 +143,7 @@ private struct AccountRow: View {
                 }
             }
             Spacer()
-            Button("Ouvrir le profil") { model.openProfile(account) }
+            Button("Ouvrir le profil") { model.openProfile(account.username) }
             if filter == .todo {
                 Button("Garder") { model.mark([account.username], as: .kept) }
                 Button("Fait") { model.mark([account.username], as: .done) }
