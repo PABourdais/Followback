@@ -69,7 +69,7 @@ private let valid = [
 @Test func marksSplitTheListAndPersist() throws {
     try withExport(valid) { folder in
         var state = AppState(snapshot: try ExportParser.load(folder))
-        state.marks["carol_test"] = .kept
+        state.setMark(.kept, for: ["carol_test"])
         #expect(state.accounts(marked: nil).map(\.username) == ["dave_test"])
         #expect(state.accounts(marked: .kept).map(\.username) == ["carol_test"])
 
