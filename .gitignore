@@ -1,0 +1,6 @@
+.build/
+build/
+.DS_Store
+# Instagram exports contain personal data: never commit them.
+*.zip
+instagram-*/
