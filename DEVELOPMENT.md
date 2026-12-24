@@ -6,11 +6,11 @@ Guide pour travailler sur FollowBack depuis un nouveau Mac. Pour l'utilisation d
 
 Prérequis : macOS 14 ou plus, et Xcode 16 ou plus (ouvert une fois pour terminer son installation). Aucune autre dépendance.
 
-Le dépôt est privé : connecte d'abord ce Mac à GitHub, par exemple avec `brew install gh` puis `gh auth login`.
+Le dépôt est public : le cloner ne demande aucun compte. Pour envoyer des modifications, connecte ce Mac à GitHub, par exemple avec `brew install gh`, `gh auth login` puis `gh auth setup-git`.
 
 ```bash
-gh repo clone PABourdais/followback
-cd followback
+git clone https://github.com/PABourdais/Followback.git
+cd Followback
 
 # Identité des commits, pour ce projet seulement
 git config user.name "Ton nom"
