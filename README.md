@@ -1,6 +1,17 @@
-# FollowBack
+<h1 align="center">FollowBack</h1>
 
-App macOS qui liste les comptes Instagram que tu suis et qui ne te suivent pas en retour.
+<p align="center">
+  <img src="Resources/AppIcon.svg" width="128" alt="Logo FollowBack">
+</p>
+
+<p align="center">
+  App macOS qui liste les comptes Instagram que tu suis et qui ne te suivent pas en retour.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Swift-6.0-orange" alt="Swift 6.0">
+</p>
 
 Elle lit l'export officiel d'Instagram : pas de connexion au compte, pas de scraping, aucune donnée envoyée. L'unfollow se fait à la main sur le profil ouvert dans le navigateur.
 
