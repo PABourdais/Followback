@@ -29,6 +29,7 @@ Pour travailler dans Xcode : `open Package.swift`, puis choisir le schéma `Foll
 |---|---|
 | `Sources/FollowCore/Models.swift` | Comptes, calcul de « ne suit pas en retour », marques « Gardé » et « Fait » |
 | `Sources/FollowCore/ImportHistory.swift` | Comparaison entre deux imports, alertes et vérification des « Fait » |
+| `Sources/FollowCore/ExportSchedule.swift` | Dates des rappels mensuels |
 | `Sources/FollowCore/ExportParser.swift` | Lecture de l'export Instagram (ZIP ou dossier) |
 | `Sources/FollowCore/StateStore.swift` | Sauvegarde locale en JSON |
 | `Sources/FollowBack/` | Interface SwiftUI, dont le tri rapide au clavier (`ReviewView.swift`) |

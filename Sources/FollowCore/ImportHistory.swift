@@ -30,6 +30,12 @@ public struct ImportRecord: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+public struct FollowerPoint: Equatable, Identifiable, Sendable {
+    public let id: UUID
+    public let date: Date
+    public let count: Int
+}
+
 public enum ImportWarning: Equatable, Sendable {
     case followersDropped(from: Int, to: Int)
     /// Every follower older than `since` vanished: the export covers a limited period.
@@ -77,6 +83,13 @@ extension AppState {
         guard let newest = new.newestFollow else { return false }
         return (current.followers + current.following)
             .filter { $0.followedAt.map { $0 > newest } ?? false }.count >= 5
+    }
+
+    /// Follower counts of every import, oldest first.
+    public var followerCurve: [FollowerPoint] {
+        history
+            .map { FollowerPoint(id: $0.id, date: $0.exportedAt ?? $0.importedAt, count: $0.followerCount) }
+            .sorted { $0.date < $1.date }
     }
 
     /// Replaces the current data, records what changed and rechecks the `done` marks.

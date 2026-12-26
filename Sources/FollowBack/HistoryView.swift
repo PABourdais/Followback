@@ -5,13 +5,32 @@ struct HistoryView: View {
     let model: AppModel
 
     var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Toggle("Me rappeler chaque mois de demander un export", isOn: Binding(
+                    get: { model.isReminderOn }, set: { model.setReminder($0) }))
+                Spacer()
+            }
+            .padding()
+            content
+        }
+    }
+
+    @ViewBuilder private var content: some View {
         if model.state.history.isEmpty {
             ContentUnavailableView(
                 "Pas encore de comparaison", systemImage: "clock.arrow.circlepath",
                 description: Text("Importe un nouvel export pour voir qui t'a suivi ou unfollow depuis le dernier."))
         } else {
             let following = Set(model.state.snapshot?.following.map(\.username) ?? [])
+            let curve = model.state.followerCurve
             List {
+                if curve.count >= 2 {
+                    FollowersChart(points: curve)
+                } else {
+                    Text("La courbe des followers apparaîtra au prochain import.")
+                        .foregroundStyle(.secondary)
+                }
                 ForEach(Array(model.state.history.enumerated()), id: \.element.id) { index, record in
                     Section {
                         RecordView(record: record, isLatest: index == 0, following: following, model: model)

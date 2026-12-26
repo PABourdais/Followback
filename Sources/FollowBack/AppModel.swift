@@ -16,7 +16,7 @@ struct PendingImport: Identifiable {
 }
 
 enum Page: String, CaseIterable, Identifiable {
-    case accounts = "Comptes", review = "Tri rapide", history = "Historique"
+    case accounts = "Comptes", review = "Tri rapide", fans = "Fans", history = "Historique"
     var id: Self { self }
 }
 
@@ -30,6 +30,9 @@ final class AppModel {
 
     /// The window's undo manager, behind the Edit menu and ⌘Z.
     @ObservationIgnored weak var undoManager: UndoManager?
+
+    private static let reminderKey = "monthlyReminder"
+    private(set) var isReminderOn = UserDefaults.standard.bool(forKey: AppModel.reminderKey)
 
     private let store: StateStore
     /// Set when the saved file could not be read, so that it is never overwritten.
@@ -65,6 +68,34 @@ final class AppModel {
             } catch {
                 message = Message(title: "Import impossible", text: error.localizedDescription)
             }
+        }
+    }
+
+    var isExportDue: Bool {
+        state.snapshot.map { ExportSchedule.isDue(lastExport: $0.date) } ?? false
+    }
+
+    func setReminder(_ isOn: Bool) {
+        isReminderOn = isOn
+        Task {
+            if isOn, await !ExportReminder.requestPermission() {
+                isReminderOn = false
+                message = Message(
+                    title: "Notifications refusées",
+                    text: "Autorise FollowBack dans Réglages Système › Notifications, puis réactive le rappel.")
+            }
+            UserDefaults.standard.set(isReminderOn, forKey: Self.reminderKey)
+            await updateReminder()
+        }
+    }
+
+    private func updateReminder() async {
+        guard isReminderOn, let snapshot = state.snapshot else {
+            ExportReminder.cancel()
+            return
+        }
+        do { try await ExportReminder.schedule(ExportSchedule.reminders(after: snapshot.date)) } catch {
+            message = Message(title: "Rappel impossible", text: error.localizedDescription)
         }
     }
 
@@ -113,6 +144,7 @@ final class AppModel {
         undoManager?.removeAllActions(withTarget: self)
         save()
         page = isFirst ? .accounts : .history
+        if isReminderOn { Task { await updateReminder() } }
     }
 
     private func save() {
