@@ -26,11 +26,25 @@ open build/FollowBack.app
 2. Dépose le ZIP reçu dans l'app.
 3. Pour chaque compte : « Ouvrir le profil », unfollow sur Instagram, puis « Fait ». Ou « Garder » pour l'écarter de la liste.
 
+## Tri rapide
+
+L'onglet **Tri rapide** montre un compte à la fois, au clavier :
+
+| Touche | Action |
+|---|---|
+| `O` | Ouvrir le profil |
+| `F` | Fait (après l'unfollow sur Instagram) |
+| `G` | Garder |
+| `P` | Passer, pour y revenir à la fin |
+| `⌘Z` | Annuler la dernière marque |
+
+Il affiche aussi ta progression et le nombre de comptes marqués « Fait » dans la journée. À partir de 100, l'app conseille une pause : Instagram peut ignorer ou bloquer des unfollows trop nombreux. Ce seuil est une simple précaution, Instagram ne publie pas sa limite.
+
 ## Suivre les changements
 
 Importe un nouvel export de temps en temps : l'onglet **Historique** le compare au précédent.
 
-- **Followers perdus**, nouveaux followers et pseudos changés.
+- **Followers perdus**, nouveaux followers et pseudos changés. Un compte suivi qui change de pseudo garde sa marque.
 - **« Fait » vérifiés** : un compte marqué « Fait » mais encore suivi dans un export plus récent revient dans « À traiter ».
 - **Export douteux** : l'app demande confirmation au premier import, puis si des followers manquent en masse ou si l'export est plus ancien que le précédent.
 

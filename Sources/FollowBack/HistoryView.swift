@@ -38,7 +38,7 @@ private struct RecordView: View {
 
     private var hasNoChange: Bool {
         record.lostFollowers.isEmpty && record.newFollowers.isEmpty
-            && record.renamedFollowers.isEmpty && record.reopened.isEmpty
+            && record.renames.isEmpty && record.reopened.isEmpty
     }
 
     var body: some View {
@@ -53,8 +53,8 @@ private struct RecordView: View {
             }
         }
         group("Nouveaux followers", "person.badge.plus", record.newFollowers.map(\.username)) { _ in }
-        group("Pseudos changés", "pencil", record.renamedFollowers.map(\.new)) { name in
-            if let old = record.renamedFollowers.first(where: { $0.new == name })?.old {
+        group("Pseudos changés", "pencil", record.renames.map(\.new)) { name in
+            if let old = record.renames.first(where: { $0.new == name })?.old {
                 Text("avant : @\(old)").font(.caption).foregroundStyle(.secondary)
             }
         }
