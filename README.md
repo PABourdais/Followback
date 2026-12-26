@@ -40,12 +40,18 @@ L'onglet **Tri rapide** montre un compte à la fois, au clavier :
 
 Il affiche aussi ta progression et le nombre de comptes marqués « Fait » dans la journée. À partir de 100, l'app conseille une pause : Instagram peut ignorer ou bloquer des unfollows trop nombreux. Ce seuil est une simple précaution, Instagram ne publie pas sa limite.
 
+## Fans
+
+L'onglet **Fans** liste les comptes qui te suivent et que tu ne suis pas.
+
 ## Suivre les changements
 
 Importe un nouvel export de temps en temps : l'onglet **Historique** le compare au précédent.
 
 - **Followers perdus**, nouveaux followers et pseudos changés. Un compte suivi qui change de pseudo garde sa marque.
 - **« Fait » vérifiés** : un compte marqué « Fait » mais encore suivi dans un export plus récent revient dans « À traiter ».
+- **Courbe des followers**, à partir de deux imports.
+- **Rappel mensuel**, à activer en haut de l'onglet : une notification t'invite à demander un nouvel export. Un bandeau s'affiche aussi dans l'app quand le dernier a plus d'un mois.
 - **Export douteux** : l'app demande confirmation au premier import, puis si des followers manquent en masse ou si l'export est plus ancien que le précédent.
 
 ## Limites

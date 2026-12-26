@@ -16,7 +16,7 @@ enum Filter: String, CaseIterable, Identifiable {
 }
 
 enum SortOrderChoice: String, CaseIterable, Identifiable {
-    case name = "Nom", oldest = "Suivis depuis longtemps", newest = "Suivis récemment"
+    case name = "Nom", oldest = "Plus anciens", newest = "Plus récents"
     var id: Self { self }
 
     func sorted(_ accounts: [Account]) -> [Account] {
@@ -28,6 +28,19 @@ enum SortOrderChoice: String, CaseIterable, Identifiable {
     }
 }
 
+struct SortPicker: View {
+    @Binding var sort: SortOrderChoice
+
+    var body: some View {
+        Picker("Tri", selection: $sort) {
+            ForEach(SortOrderChoice.allCases) { Text($0.rawValue).tag($0) }
+        }
+        .fixedSize()
+    }
+}
+
+let accountsCenterURL = URL(string: "https://accountscenter.instagram.com/info_and_permissions/")!
+
 struct ContentView: View {
     @Bindable var model: AppModel
     @Environment(\.undoManager) private var undoManager
@@ -36,6 +49,7 @@ struct ContentView: View {
     @State private var search = ""
     @State private var selection = Set<String>()
     @State private var showImporter = false
+    @State private var isBannerClosed = false
 
     private var rows: [Account] {
         sort.sorted(model.state.accounts(marked: filter.mark)
@@ -45,10 +59,16 @@ struct ContentView: View {
     var body: some View {
         Group {
             if let snapshot = model.state.snapshot {
-                switch model.page {
-                case .accounts: results(snapshot)
-                case .review: ReviewView(model: model, sort: $sort)
-                case .history: HistoryView(model: model)
+                VStack(spacing: 0) {
+                    if model.isExportDue && !isBannerClosed {
+                        ExportDueBanner(lastExport: snapshot.date) { isBannerClosed = true }
+                    }
+                    switch model.page {
+                    case .accounts: results(snapshot)
+                    case .review: ReviewView(model: model, sort: $sort)
+                    case .fans: FansView(model: model, sort: $sort)
+                    case .history: HistoryView(model: model)
+                    }
                 }
             } else {
                 WelcomeView { showImporter = true }
@@ -103,10 +123,7 @@ struct ContentView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                Picker("Tri", selection: $sort) {
-                    ForEach(SortOrderChoice.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .fixedSize()
+                SortPicker(sort: $sort)
             }
             .padding()
 
@@ -131,6 +148,23 @@ struct ContentView: View {
         }
         .searchable(text: $search, prompt: "Rechercher un compte")
         .onChange(of: filter) { selection = [] }
+    }
+}
+
+private struct ExportDueBanner: View {
+    let lastExport: Date
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack {
+            Label("Ton dernier export date du \(lastExport.formatted(date: .long, time: .omitted)).", systemImage: "calendar.badge.clock")
+            Spacer()
+            Link("Demander un nouvel export", destination: accountsCenterURL)
+            Button("Fermer", systemImage: "xmark", action: onClose)
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+        }
+        .padding(.horizontal).padding(.vertical, 10)
+        .background(.quaternary)
     }
 }
 
@@ -177,7 +211,7 @@ private struct WelcomeView: View {
             }
             HStack {
                 Link("Ouvrir l'Espace Comptes",
-                     destination: URL(string: "https://accountscenter.instagram.com/info_and_permissions/")!)
+                     destination: accountsCenterURL)
                     .buttonStyle(.bordered)
                 Button("Importer le ZIP…", action: onImport).buttonStyle(.borderedProminent)
             }

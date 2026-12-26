@@ -30,10 +30,7 @@ struct ReviewView: View {
             }
             Spacer()
             HStack {
-                Picker("Ordre", selection: $sort) {
-                    ForEach(SortOrderChoice.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .fixedSize()
+                SortPicker(sort: $sort)
                 Spacer()
                 Text("⌘Z pour annuler").font(.caption).foregroundStyle(.secondary)
             }

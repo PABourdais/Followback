@@ -41,6 +41,15 @@ public struct Snapshot: Codable, Equatable, Sendable {
         return following.filter { !followerNames.contains($0.username) }
     }
 
+    /// Accounts that follow you and that you do not follow.
+    public var fans: [Account] {
+        let followingNames = Set(following.map(\.username))
+        return followers.filter { !followingNames.contains($0.username) }
+    }
+
+    /// When the data was true, as far as we know.
+    public var date: Date { exportedAt ?? importedAt }
+
     /// The most recent follow: the export cannot be older than this.
     var newestFollow: Date? {
         (followers + following).compactMap(\.followedAt).max()
