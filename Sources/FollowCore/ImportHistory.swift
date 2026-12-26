@@ -17,10 +17,17 @@ public struct ImportRecord: Codable, Equatable, Identifiable, Sendable {
     public let newFollowers: [Account]
     public let lostFollowers: [Account]
     public let renamedFollowers: [Rename]
+    /// Accounts you follow that changed username. `nil` in records saved before this was tracked.
+    public let renamedFollowing: [Rename]?
     /// Marked `done` but still followed in a later export: sent back to review.
     public let reopened: [String]
     /// Marked `done` and still followed, but the export may predate the mark.
     public let uncertain: [String]
+
+    /// Every username change, without duplicates.
+    public var renames: [Rename] {
+        Set(renamedFollowers).union(renamedFollowing ?? []).sorted { $0.new < $1.new }
+    }
 }
 
 public enum ImportWarning: Equatable, Sendable {
@@ -75,14 +82,9 @@ extension AppState {
     /// Replaces the current data, records what changed and rechecks the `done` marks.
     public mutating func apply(_ new: Snapshot) {
         let previous = snapshot
-        var gained: [Account] = [], lost: [Account] = [], renamed: [ImportRecord.Rename] = []
-        if let previous {
-            let before = Set(previous.followers.map(\.username))
-            let after = Set(new.followers.map(\.username))
-            gained = new.followers.filter { !before.contains($0.username) }
-            lost = previous.followers.filter { !after.contains($0.username) }
-            renamed = Self.extractRenames(lost: &lost, gained: &gained)
-        }
+        let followers = Self.changes(from: previous?.followers ?? new.followers, to: new.followers)
+        let following = Self.changes(from: previous?.following ?? new.following, to: new.following)
+        for rename in following.renamed { moveMark(from: rename.old, to: rename.new) }
 
         var reopened: [String] = [], uncertain: [String] = []
         for account in new.notFollowingBack where marks[account.username] == .done {
@@ -102,10 +104,21 @@ extension AppState {
             id: UUID(), importedAt: new.importedAt, exportedAt: new.exportedAt,
             isFirst: previous == nil,
             followerCount: new.followers.count, followingCount: new.following.count,
-            newFollowers: gained, lostFollowers: lost, renamedFollowers: renamed,
+            newFollowers: followers.gained, lostFollowers: followers.lost,
+            renamedFollowers: followers.renamed, renamedFollowing: following.renamed,
             reopened: reopened, uncertain: uncertain
         ), at: 0)
         snapshot = new
+    }
+
+    private static func changes(
+        from old: [Account], to new: [Account]
+    ) -> (gained: [Account], lost: [Account], renamed: [ImportRecord.Rename]) {
+        let before = Set(old.map(\.username)), after = Set(new.map(\.username))
+        var gained = new.filter { !before.contains($0.username) }
+        var lost = old.filter { !after.contains($0.username) }
+        let renamed = extractRenames(lost: &lost, gained: &gained)
+        return (gained, lost, renamed)
     }
 
     /// A renamed account keeps its follow date, so a lost and a new follower sharing

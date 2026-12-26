@@ -18,10 +18,19 @@ enum Filter: String, CaseIterable, Identifiable {
 enum SortOrderChoice: String, CaseIterable, Identifiable {
     case name = "Nom", oldest = "Suivis depuis longtemps", newest = "Suivis récemment"
     var id: Self { self }
+
+    func sorted(_ accounts: [Account]) -> [Account] {
+        switch self {
+        case .name: accounts.sorted { $0.username < $1.username }
+        case .oldest: accounts.sorted { ($0.followedAt ?? .distantFuture) < ($1.followedAt ?? .distantFuture) }
+        case .newest: accounts.sorted { ($0.followedAt ?? .distantPast) > ($1.followedAt ?? .distantPast) }
+        }
+    }
 }
 
 struct ContentView: View {
     @Bindable var model: AppModel
+    @Environment(\.undoManager) private var undoManager
     @State private var filter = Filter.todo
     @State private var sort = SortOrderChoice.name
     @State private var search = ""
@@ -29,13 +38,8 @@ struct ContentView: View {
     @State private var showImporter = false
 
     private var rows: [Account] {
-        let accounts = model.state.accounts(marked: filter.mark)
-            .filter { search.isEmpty || $0.username.localizedCaseInsensitiveContains(search) }
-        return switch sort {
-        case .name: accounts.sorted { $0.username < $1.username }
-        case .oldest: accounts.sorted { ($0.followedAt ?? .distantFuture) < ($1.followedAt ?? .distantFuture) }
-        case .newest: accounts.sorted { ($0.followedAt ?? .distantPast) > ($1.followedAt ?? .distantPast) }
-        }
+        sort.sorted(model.state.accounts(marked: filter.mark)
+            .filter { search.isEmpty || $0.username.localizedCaseInsensitiveContains(search) })
     }
 
     var body: some View {
@@ -43,12 +47,14 @@ struct ContentView: View {
             if let snapshot = model.state.snapshot {
                 switch model.page {
                 case .accounts: results(snapshot)
+                case .review: ReviewView(model: model, sort: $sort)
                 case .history: HistoryView(model: model)
                 }
             } else {
                 WelcomeView { showImporter = true }
             }
         }
+        .onChange(of: undoManager, initial: true) { model.undoManager = undoManager }
         .overlay { if model.isImporting { ProgressView("Import…").padding().background(.regularMaterial, in: .rect(cornerRadius: 10)) } }
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first else { return false }

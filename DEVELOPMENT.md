@@ -31,7 +31,7 @@ Pour travailler dans Xcode : `open Package.swift`, puis choisir le schéma `Foll
 | `Sources/FollowCore/ImportHistory.swift` | Comparaison entre deux imports, alertes et vérification des « Fait » |
 | `Sources/FollowCore/ExportParser.swift` | Lecture de l'export Instagram (ZIP ou dossier) |
 | `Sources/FollowCore/StateStore.swift` | Sauvegarde locale en JSON |
-| `Sources/FollowBack/` | Interface SwiftUI |
+| `Sources/FollowBack/` | Interface SwiftUI, dont le tri rapide au clavier (`ReviewView.swift`) |
 | `Tests/FollowCoreTests/` | Tests, avec des données fictives |
 | `scripts/build-app.sh` | Construit `build/FollowBack.app`, signée pour un usage local |
 | `scripts/make-icon.sh` | Régénère `AppIcon.icns` après une modification de `AppIcon.svg` |
@@ -54,7 +54,6 @@ Ne commite jamais d'export Instagram : il contient les pseudos d'autres personne
 
 ## Reste à faire
 
-- [ ] Vérifier la comparaison avec un deuxième vrai export Instagram.
 - [ ] Vérifier l'interface avec une liste remplie : glisser-déposer, tri, recherche, sélection multiple.
 - [ ] Rendre les points de l'icône plus lisibles en 16 px.
 - [ ] Avant toute diffusion : changer les couleurs de l'icône, trop proches de celles d'Instagram, et prévoir la signature et la notarisation Apple.

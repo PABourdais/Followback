@@ -16,7 +16,7 @@ struct PendingImport: Identifiable {
 }
 
 enum Page: String, CaseIterable, Identifiable {
-    case accounts = "Comptes", history = "Historique"
+    case accounts = "Comptes", review = "Tri rapide", history = "Historique"
     var id: Self { self }
 }
 
@@ -27,6 +27,9 @@ final class AppModel {
     var page = Page.accounts
     var pending: PendingImport?
     var message: Message?
+
+    /// The window's undo manager, behind the Edit menu and ⌘Z.
+    @ObservationIgnored weak var undoManager: UndoManager?
 
     private let store: StateStore
     /// Set when the saved file could not be read, so that it is never overwritten.
@@ -71,8 +74,28 @@ final class AppModel {
     }
 
     func mark(_ usernames: Set<String>, as mark: Mark?) {
+        let backup = state.markBackup(for: usernames)
         state.setMark(mark, for: usernames)
+        registerUndo(backup)
+        let actionName = switch mark {
+        case .done: "« Fait »"
+        case .kept: "« Garder »"
+        case nil: "« Remettre à traiter »"
+        }
+        undoManager?.setActionName(actionName)
         save()
+    }
+
+    /// Restoring registers the opposite change, which gives redo.
+    private func registerUndo(_ backup: MarkBackup) {
+        undoManager?.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated {
+                let current = model.state.markBackup(for: backup.usernames)
+                model.state.restore(backup)
+                model.registerUndo(current)
+                model.save()
+            }
+        }
     }
 
     func openProfile(_ username: String) {
@@ -86,6 +109,8 @@ final class AppModel {
             return
         }
         state.apply(snapshot)
+        // The import may have changed the marks: older undo steps no longer apply.
+        undoManager?.removeAllActions(withTarget: self)
         save()
         page = isFirst ? .accounts : .history
     }

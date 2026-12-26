@@ -58,6 +58,19 @@ public enum Mark: String, Codable, Sendable {
     case kept
 }
 
+public struct ReviewProgress: Equatable, Sendable {
+    public let reviewed: Int
+    public let total: Int
+    public var remaining: Int { total - reviewed }
+}
+
+/// The marks of some accounts at a given time, to undo a change.
+public struct MarkBackup: Equatable, Sendable {
+    public let usernames: Set<String>
+    let marks: [String: Mark]
+    let doneAt: [String: Date]
+}
+
 public struct AppState: Codable, Equatable, Sendable {
     public internal(set) var snapshot: Snapshot?
     public private(set) var marks: [String: Mark]
@@ -90,6 +103,40 @@ public struct AppState: Codable, Equatable, Sendable {
             marks[name] = mark
             doneAt[name] = mark == .done ? date : nil
         }
+    }
+
+    public func markBackup(for usernames: Set<String>) -> MarkBackup {
+        MarkBackup(
+            usernames: usernames,
+            marks: marks.filter { usernames.contains($0.key) },
+            doneAt: doneAt.filter { usernames.contains($0.key) })
+    }
+
+    public mutating func restore(_ backup: MarkBackup) {
+        for name in backup.usernames {
+            marks[name] = backup.marks[name]
+            doneAt[name] = backup.doneAt[name]
+        }
+    }
+
+    /// Moves a mark to the account's new username, unless that one is already marked.
+    mutating func moveMark(from old: String, to new: String) {
+        guard let mark = marks[old], marks[new] == nil else { return }
+        marks[new] = mark
+        doneAt[new] = doneAt[old]
+        marks[old] = nil
+        doneAt[old] = nil
+    }
+
+    /// Progress over the accounts of the current export.
+    public var progress: ReviewProgress {
+        let accounts = snapshot?.notFollowingBack ?? []
+        return ReviewProgress(
+            reviewed: accounts.filter { marks[$0.username] != nil }.count, total: accounts.count)
+    }
+
+    public func doneCount(on day: Date, calendar: Calendar = .current) -> Int {
+        doneAt.values.filter { calendar.isDate($0, inSameDayAs: day) }.count
     }
 
     /// Accounts with the given mark; `nil` means still to review.
